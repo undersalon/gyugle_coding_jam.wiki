@@ -27,4 +27,89 @@
   [H2집계DB]
 ```
 ### 5. 간단한 봇 코드
-- 추가 예정
+```python
+import json
+import requests
+import time
+
+headers = {'Content-Type': 'application/json'}
+id='cnabro91@gmail.com'
+def get_token(id, password):
+	login_url_format = 'http://coin.undersalon.com/login?id={0}&password={1}'
+	api_url = login_url_format.format(id, password)
+	response = requests.get(api_url, headers=headers)
+
+	if response.status_code == 200:
+		return json.loads(response.content.decode('utf-8'))['auth']
+	else:
+		return None
+
+def buy(token, price, coin):
+	buy_url_format = 'http://coin.undersalon.com/buy?auth={0}&coin=BTC&corp=BT&price={1}&unit={2}'
+	api_url = buy_url_format.format(token, price, coin)
+	response = requests.get(api_url, headers=headers)
+
+	if response.status_code == 200:
+		print('buy {0}'.format(price))
+		return json.loads(response.content.decode('utf-8'))['status']
+	else:
+		print(response.content.decode('utf-8'))
+		return None
+
+def sell(token, price, coin):
+	sell_url_format = 'http://coin.undersalon.com/sell?auth={0}&coin=BTC&corp=BT&price={1}&unit={2}'
+	api_url = sell_url_format.format(token, price, coin)
+	response = requests.get(api_url, headers=headers)
+
+	if response.status_code == 200:
+		print('sell {0}'.format(price))
+		return json.loads(response.content.decode('utf-8'))['status']
+	else:
+		print(response.content.decode('utf-8'))
+		return None
+
+def hoga(token):
+	hoga_url_format = 'http://coin.undersalon.com/hoga?auth={0}&coin=BTC&corp=BT'
+	api_url = hoga_url_format.format(token)
+	response = requests.get(api_url, headers=headers)
+
+	if response.status_code == 200:
+		last_price = json.loads(response.content.decode('utf-8'))['last_price']
+		print('current:{0}'.format(last_price))
+		return last_price
+	else:
+		print(response.content.decode('utf-8'))
+		return None
+
+def my(token,id):
+	my_url_format = 'http://coin.undersalon.com/my?auth={0}&coin=BTC&corp=BT&id={1}'
+	api_url = my_url_format.format(token,id)
+	response = requests.get(api_url, headers=headers)
+
+	if response.status_code == 200:
+		result = json.loads(response.content.decode('utf-8'))
+		print('total_coin : ' + result['total_coin'])
+		return result['total_coin']
+	else:
+		print(response.content.decode('utf-8'))
+		return None
+
+last_price = 0;
+
+token = get_token('cnabro91@gmail.com','123456')
+
+print('login success : {0}'.format(token))
+
+while True:
+	time.sleep(3)
+	last_price = hoga(token)
+	current_coin = my(token,id)
+
+	print(current_coin)
+
+	if float(current_coin) <= 0.1:
+		buy(token,last_price, 0.1)
+	else:
+		sell(token,last_price, 0.1)
+```
+
